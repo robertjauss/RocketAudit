@@ -1,6 +1,5 @@
 import json
 
-from datetime import datetime
 from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import redirect
 from django.views import generic
@@ -36,7 +35,7 @@ def get_im_list(request):
     list_everyone = list_everyone.json()
     for entry in list_everyone["ims"]:
         entry["id"] = entry.pop("_id")
-        entry["updatedAt"] = datetime.fromisoformat(entry.pop("_updatedAt"))
+        entry["updatedAt"] = entry.pop("_updatedAt")
     return JsonResponse(list_everyone["ims"], safe=False)
 
 
