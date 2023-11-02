@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block content %}
+<v-container class="mt-12">
+
+{# Alert shows if the response from the API isn't 2XX #}
+<v-alert
+    prominent
+    type="error"
+    v-if="!!fetchError"
+>
+  [[ fetchError ]]
+</v-alert>
+
+<v-row>
+
+  {# Left column, the search and data table #}
+  <v-col cols="12" lg="6" xl="8">
+    <v-text-field
+        v-model="search"
+        append-icon="mdi-magnify"
+        label="Search"
+        single-line
+        hide-details
+    ></v-text-field>
+    <v-data-table
+        :items="tableData.filter(i => i.msgs > 0)"
+        :headers="headers"
+        sort-by="updatedAt"
+        :sort-desc="true"
+        :search="search"
+    >
+
+      {# Had to do entire item slot due to bug with camel case attributes not allowing item.updatedAt slot #}
+      <template v-slot:item="{ item }">
+        <tr>
+          <td>
+            [[ item.usernames.join(", ") ]]
+          </td>
+          <td>
+            [[ $luxon.DateTime.fromISO(item.updatedAt).toLocaleString($luxon.DateTime.DATETIME_SHORT) ]]
+          </td>
+          <td>
+            [[ item.msgs ]]
+          </td>
+          <td>
+            <v-btn @click="getMessages(item)">Messages</v-btn>
+          </td>
+        </tr>
+      </template>
+
+    </v-data-table>
+  </v-col>
+
+  {# Right column, messages #}
+  <v-col cols="12" lg="6" xl="4">
+    <h5 class="text-h5" v-if="!!usernames.length">DMs with [[ usernames.join(" & ") ]]</h5>
+    <h5 class="text-h5" v-else>Select a DM from the table to the left to audit</h5>
+
+    <v-list dense>
+
+      <v-list-item v-for="message in messages">
+        <v-list-item-avatar rounded>
+          <v-img :src="`${rootInstance}/avatar/${message.u.username}`"></v-img>
+        </v-list-item-avatar>
+
+        <v-list-item-content>
+
+          <v-list-item-title>
+            <strong>[[ message.u.username ]]</strong>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <span v-on="on" v-bind="attrs">
+                  [[ $luxon.DateTime.fromISO(message.ts).toLocaleString($luxon.DateTime.TIME_SIMPLE) ]]
+                </span>
+              </template>
+              <span>[[ $luxon.DateTime.fromISO(message.ts).toLocaleString($luxon.DateTime.DATETIME_SHORT) ]]</span>
+            </v-tooltip>
+          </v-list-item-title>
+
+          {# Block quote for message replies #}
+          <blockquote
+              class="blockquote grey lighten-3 rounded-lg text-body-2"
+              v-if="!!message.attachments?.filter(i => !!i.text)"
+              v-for="attachment in message.attachments?.filter(i => !!i.text)"
+          >
+            <p>
+              <v-avatar rounded size="35" class="mr-2">
+                <img :src="rootInstance + attachment.author_icon">
+              </v-avatar>
+              <strong>[[ attachment.author_name ]]</strong>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <small v-on="on" v-bind="attrs">
+                    [[ $luxon.DateTime.fromISO(attachment.ts).toLocaleString($luxon.DateTime.TIME_SIMPLE) ]]
+                  </small>
+                </template>
+                <span>[[ $luxon.DateTime.fromISO(attachment.ts).toLocaleString($luxon.DateTime.DATETIME_SHORT) ]]</span>
+              </v-tooltip>
+            </p>
+            <span v-html="$marked(attachment.text, {breaks: true})"></span>
+          </blockquote>
+
+          {# Message text, formatted with markdown #}
+          <div v-if="!!message.msg">
+            <span class="text-body-2" v-html="$marked(message.msg, {breaks: true})"></span>
+          </div>
+
+          {# Attachments, including photos and videos #}
+          <div v-if="!!message.attachments">
+            <img
+                v-for="attachment in message.attachments.filter(i => !!i.image_size)"
+                :src="`{{ instance }}${attachment.image_url}`"
+            />
+            <video
+                controls
+                width="600"
+                v-for="attachment in message.attachments.filter(i => !!i.video_size)"
+            >
+              <source :src="`{{ instance }}${attachment.video_url}`" :type="attachment.video_type">
+            </video>
+          </div>
+
+        </v-list-item-content>
+
+      </v-list-item>
+
+    </v-list>
+  </v-col>
+
+</v-row>
+</v-container>
+{% endblock %}
+
+
+{% block data %}
+{
+  tableData: [],
+  headers: [
+    {text: 'Participants', value: 'usernames'},
+    {text: 'Updated', value: 'updatedAt', filterable: false},
+    {text: 'Messages', value: 'msgs', filterable: false},
+    {text: 'Actions', value: 'actions', sortable: false, filterable: false},
+  ],
+  messages: [],
+  usernames: [],
+  rootInstance: Cookies.get('root_instance'),
+  search: '',
+  autoFetch: null,
+  fetchError: null,
+}
+{% endblock %}
+
+
+{% block methods %}
+{
+  getMessages(obj) {
+    this.$http.post("/dm/", data={'room_id': obj.id}, {headers: {'X-CSRFToken': csrf_token}})
+      .then(r => r.json())
+      .then(r => {
+        this.messages = r.messages;
+        this.messages.reverse();
+        this.usernames = obj.usernames;
+      })
+      .catch(err => console.log(err))
+  },
+  getDMs() {
+    this.$http.get("/dms/")
+      .then(r => r.json())
+      .then(r => this.tableData = r)
+      .catch(err => {
+        console.log(err);
+        this.fetchError = err.body;
+        clearInterval(this.autoFetch);
+      })
+  },
+}
+{% endblock %}
+
+
+{% block mounted %}
+{
+  this.getDMs(),
+  this.autoFetch = setInterval(
+    this.getDMs, 30 * 1000
+  )
+}
+{% endblock %}

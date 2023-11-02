@@ -1,0 +1,6 @@
+[v-cloak] > * {
+    display: none;
+}
+.text-body-2 > p, .text-body-2 > span > p {
+    margin-bottom: 0;
+}
