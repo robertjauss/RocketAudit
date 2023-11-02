@@ -157,7 +157,7 @@
 {% block methods %}
 {
   getMessages(obj) {
-    this.$http.post("/dm/", data={'room_id': obj.id}, {headers: {'X-CSRFToken': csrf_token}})
+    this.$http.post("/dm/", data={'room_id': obj.id})
       .then(r => r.json())
       .then(r => {
         this.messages = r.messages;

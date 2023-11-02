@@ -32,7 +32,6 @@
   {% block additional_vue_scripts %}{% endblock %}
 
   <script>
-    const csrf_token = Cookies.get('csrftoken');
     {% block vue_use %}{% endblock %}
     Vue.use({
       install() {
