@@ -7,7 +7,6 @@ gunicorn==21.2.0
 idna==3.4
 packaging==23.1
 requests==2.31.0
-rocketchat-API==1.30.0
 sqlparse==0.4.4
 tzdata==2023.3
 urllib3==2.0.4
