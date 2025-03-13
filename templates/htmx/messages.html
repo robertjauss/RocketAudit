@@ -1,0 +1,77 @@
+{% if new_messages %}
+<h4 id="participants" hx-swap-oob="true">{{ participants|join:" & " }}</h4>
+{% endif %}
+
+{% for message in messages %}
+  <div
+      class="wa-flank wa-align-items-start"
+      style="margin: .5rem 0 .5rem 0"
+      {% if forloop.last %}
+      hx-get="{% url "messages" %}?id={{ chat_id }}&offset={{ next_offset }}"
+      hx-trigger="intersect once"
+      hx-swap="afterend"
+      {% endif %}
+  >
+    <wa-avatar
+        image="{{ rocket_chat_root_url }}/avatar/{{ message.u.username }}"
+        label="{{ message.u.username }}'s avatar"
+        shape="rounded"
+    ></wa-avatar>
+    <div class="wa-stack wa-gap-3xs">
+      <div>
+        <strong>{{ message.u.username }}</strong>
+        <wa-tooltip for="msg{{ message.id }}">
+          <wa-format-date
+              date="{{ message.ts }}"
+              year="numeric"
+              month="numeric"
+              day="numeric"
+              hour="numeric"
+              minute="numeric"
+          ></wa-format-date>
+        </wa-tooltip>
+        <span>
+          <wa-format-date
+              date="{{ message.ts }}"
+              hour="numeric"
+              minute="numeric"
+              id="msg{{ message.id }}"
+          ></wa-format-date>
+        </span>
+      </div>
+      <div>
+        {% if message.msg %}
+          <span>{{ message.msg }}</span>
+        {% endif %}
+
+        {% if message.attachments %}
+          {% for attachment in message.attachments %}
+            {% if attachment.image_size %}
+              <wa-dialog light-dismiss id="lightbox-{{ message.id }}">
+                <wa-card with-image>
+                  <img slot="image" src="{{ rocket_chat_root_url }}{{ attachment.image_url }}" />
+                </wa-card>
+              </wa-dialog>
+              <img id="img-{{ message.id }}" src="{{ rocket_chat_root_url }}{{ attachment.image_url }}" />
+              <script>
+                if (typeof dialog{{ message.id }} == 'undefined') {
+                  const dialog{{ message.id }} = document.querySelector('#lightbox-{{ message.id }}');
+                  let openButton{{ message.id }} = document.querySelector('#img-{{ message.id }}');
+                  openButton{{ message.id }}.addEventListener('click', () => dialog{{ message.id }}.open = true);
+                }
+              </script>
+            {% endif %}
+            {% if attachment.video_size %}
+              <video
+                controls
+                width="100%"
+              >
+                <source src="{{ rocket_chat_root_url }}{{ attachment.video_url }}" type="{{ attachment.video_type }}">
+              </video>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endfor %}

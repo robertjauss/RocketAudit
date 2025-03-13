@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-t@bj@kfw!c12wsk489xjv7lr2xyy-zh4kj93xc%bf$u04hb*7k"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
@@ -50,6 +50,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
+                "rocket_audit.global_context.global_context"
             ],
         },
     },
@@ -112,3 +113,9 @@ STATIC_ROOT = Path(BASE_DIR / "static")
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Rocket Chat data
+ROCKET_CHAT_AUTH_TOKEN = os.environ.get("ROCKET_CHAT_AUTH_TOKEN")
+ROCKET_CHAT_USER_ID = os.environ.get("ROCKET_CHAT_USER_ID")
+ROCKET_CHAT_ROOT_URL = os.environ.get("ROCKET_CHAT_ROOT_URL")

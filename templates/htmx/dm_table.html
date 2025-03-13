@@ -1,0 +1,112 @@
+<table id="dms-table" hx-get="{% url "dm-table" %}?page={{ page_obj.number }}" hx-trigger="every 30s" hx-swap="outerHTML">
+  <thead>
+    <tr>
+      <th>Participants</th>
+      <th>Updated</th>
+      <th>Messages</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for im in response.ims %}
+      <tr>
+        <td>{{ im.usernames|join:", " }}</td>
+
+        <td>
+          <wa-format-date
+              date="{{ im.updatedAt }}"
+              year="numeric"
+              month="numeric"
+              day="numeric"
+              hour="numeric"
+              minute="numeric"
+              hour-format="24"
+          ></wa-format-date>
+        </td>
+
+        <td>{{ im.msgs }}</td>
+
+        <td>
+          <wa-button
+              hx-get="{% url "messages" %}?id={{ im.id }}"
+              hx-target="#messages"
+              hx-swap="innerHTML scroll:top"
+          >
+            Messages
+          </wa-button>
+        </td>
+      </tr>
+    {% endfor %}
+  <tr>
+    <td colspan="4"><p>{{ page_obj }}</p></td>
+  </tr>
+  </tbody>
+</table>
+
+<div id="pagination" hx-swap-oob="true" class="wa-grid wa-align-items-center">
+  <div style="text-align: left; font-size: 2rem;">
+  <wa-icon-button
+      name="angles-left"
+      label="First"
+      {% if page_obj.has_previous %}
+      hx-get="{% url "dm-table" %}"
+      hx-target="#dms-table"
+      hx-swap="outerHTML"
+      {% else %}
+      diabled
+      {% endif %}
+  ></wa-icon-button>
+
+  <wa-icon-button
+      name="angle-left"
+      label="Previous"
+      {% if page_obj.has_previous %}
+      hx-get="{% url "dm-table" %}?page={{ page_obj.previous_page_number }}"
+      hx-target="#dms-table"
+      hx-swap="outerHTML"
+      {% else %}
+      diabled
+      {% endif %}
+  ></wa-icon-button>
+  </div>
+
+  <div>
+  <label>Go to page
+    <input
+        type="number"
+        name="page"
+        placeholder="{{ page_obj.number }}"
+        hx-get="{% url "dm-table" %}"
+        hx-target="#dms-table"
+        hx-swap="outerHTML"
+        hx-trigger="input changed delay:500ms"
+    >
+  </label>
+  </div>
+
+  <div style="text-align: right; font-size: 2rem;">
+  <wa-icon-button
+      name="angle-right"
+      label="Next"
+      {% if page_obj.has_next %}
+      hx-get="{% url "dm-table" %}?page={{ page_obj.next_page_number }}"
+      hx-target="#dms-table"
+      hx-swap="outerHTML"
+      {% else %}
+      diabled
+      {% endif %}
+  ></wa-icon-button>
+
+  <wa-icon-button
+      name="angles-right"
+      label="Last"
+      {% if page_obj.has_next %}
+      hx-get="{% url "dm-table" %}?page={{ page_obj.paginator.num_pages }}"
+      hx-target="#dms-table"
+      hx-swap="outerHTML"
+      {% else %}
+      diabled
+      {% endif %}
+  ></wa-icon-button>
+  </div>
+</div>
