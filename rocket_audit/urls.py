@@ -18,7 +18,6 @@ from rocket_audit import views
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
-    path("settings/", views.SettingsView.as_view(), name="settings"),
     path("dm_table/", views.DmTableView.as_view(), name="dm-table"),
     path("messages/", views.MessagesView.as_view(), name="messages"),
 ]

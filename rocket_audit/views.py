@@ -9,10 +9,6 @@ class HomeView(generic.TemplateView):
     template_name = "pages/home.html"
 
 
-class SettingsView(generic.TemplateView):
-    template_name = "pages/settings.html"
-
-
 class DmTableView(generic.TemplateView):
     template_name = "htmx/dm_table.html"
 
