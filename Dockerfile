@@ -1,4 +1,4 @@
-FROM python:3.13-alpine
+FROM python:3.14-alpine
 LABEL authors="Atoro Desu"
 
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -15,4 +15,4 @@ COPY . .
 RUN python manage.py collectstatic --noinput
 RUN python manage.py migrate
 
-CMD ["gunicorn", "--workers", "5", "-k", "uvicorn.workers.UnivornWorker", "--bind", "0.0.0.0:8000", "rocket_audit.asgi:application"]
+CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8000", "rocket_audit.asgi:application"]
