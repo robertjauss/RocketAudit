@@ -3,31 +3,29 @@
 
 {% block content %}
   <div class="wa-grid" style="height: fit-content">
-{#    <div id="dms">#}
-      <wa-card id="dms">
+    <wa-card id="dms">
       <wa-resize-observer>
         <div>
-      <table hx-get="{% url "dm-table" %}" hx-trigger="load, every 30s" hx-swap="outerHTML">
-        <thead>
-          <tr>
-            <th>Participants</th>
-            <th>Updated</th>
-            <th>Messages</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="4" style="text-align: center">Waiting for data...</td>
-          </tr>
-        </tbody>
-      </table>
-      <div id="pagination">
-      </div>
+          <table hx-get="{% url "dm-table" %}" hx-trigger="load, every 30s" hx-swap="outerHTML">
+            <thead>
+              <tr>
+                <th>Participants</th>
+                <th>Updated</th>
+                <th>Messages</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align: center">Waiting for data...</td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="pagination">
+          </div>
         </div>
-  </wa-resize-observer>
-      </wa-card>
-{#    </div>#}
+      </wa-resize-observer>
+    </wa-card>
     <div style="height: 100%;">
       <wa-card with-header style="height: 100%; overflow-y: scroll" id="messagePanel">
         <div slot="header"><h4 id="participants">Select a DM to view</h4></div>

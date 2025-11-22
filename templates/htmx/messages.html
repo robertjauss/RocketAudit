@@ -8,7 +8,6 @@
       class="dm-card"
       {% if forloop.last %}
       hx-get="{% url "messages" %}{% querystring id=chat_id offset=next_offset %}"
-{#      hx-get="{% url "messages" %}?id={{ chat_id }}&offset={{ next_offset }}"#}
       hx-trigger="intersect once"
       hx-swap="afterend"
       {% endif %}
@@ -45,9 +44,6 @@
             ></wa-relative-time>
           </div>
         </div>
-        <div>
-{#          {{ message|escape }}#}
-        </div>
         {% if message.msg %}
           {% if message.hidden %}
             <span style="color: red; text-decoration: line-through">
@@ -73,10 +69,8 @@
         {% if message.attachments %}
           {% for attachment in message.attachments %}
             {% if attachment.image_size %}
-              <wa-dialog light-dismiss id="lightbox-{{ message.id }}">
-                <wa-card with-image>
-                  <img slot="image" src="{{ rocket_chat_root_url }}{{ attachment.image_url }}" />
-                </wa-card>
+              <wa-dialog light-dismiss id="lightbox-{{ message.id }}" style="--width: clamp(32rem, 60rem, 95%)">
+                <img src="{{ rocket_chat_root_url }}{{ attachment.image_url }}" style="width: 100%"/>
               </wa-dialog>
               <img id="img-{{ message.id }}" src="{{ rocket_chat_root_url }}{{ attachment.image_url }}" />
               <script>
