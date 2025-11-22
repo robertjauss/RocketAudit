@@ -20,4 +20,6 @@ urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
     path("dm_table/", views.DmTableView.as_view(), name="dm-table"),
     path("messages/", views.MessagesView.as_view(), name="messages"),
+    path("messages/delete/", views.delete_message_view, name="delete_message"),
+    path("users/deactivate/", views.deactivate_user, name="deactivate_user"),
 ]
