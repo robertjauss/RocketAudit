@@ -2,8 +2,11 @@
 
 
 {% block content %}
-  <div class="wa-grid">
-    <div>
+  <div class="wa-grid" style="height: fit-content">
+{#    <div id="dms">#}
+      <wa-card id="dms">
+      <wa-resize-observer>
+        <div>
       <table hx-get="{% url "dm-table" %}" hx-trigger="load, every 30s" hx-swap="outerHTML">
         <thead>
           <tr>
@@ -21,13 +24,26 @@
       </table>
       <div id="pagination">
       </div>
-    </div>
-    <div>
-      <wa-card with-header>
+        </div>
+  </wa-resize-observer>
+      </wa-card>
+{#    </div>#}
+    <div style="height: 100%;">
+      <wa-card with-header style="height: 100%; overflow-y: scroll" id="messagePanel">
         <div slot="header"><h4 id="participants">Select a DM to view</h4></div>
-        <div id="messages" style="display: flex; flex-direction: column-reverse; overflow: scroll; height: 600px;"></div>
+        <div class="wa-stack" id="messages" style="display: flex; flex-direction: column-reverse; overflow-y: scroll"></div>
       </wa-card>
     </div>
   </div>
+
+  <script>
+  const dmPanel = document.querySelector('#dms');
+  const observer = dmPanel.querySelector('wa-resize-observer');
+  const messagePanel = document.querySelector('#messages')
+  observer.addEventListener('wa-resize', event => {
+      console.log(event.detail.entries[0])
+      messagePanel.style.height = event.detail.entries[0].borderBoxSize[0].blockSize + "px";
+  })
+  </script>
 
 {% endblock %}

@@ -1,3 +1,6 @@
 header[slot="header"] {
     background-color: var(--wa-color-surface-lowered);
 }
+wa-card.dm-card::part(body) {
+    padding-bottom: 0;
+}
