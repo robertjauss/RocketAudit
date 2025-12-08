@@ -32,6 +32,21 @@ Getting Started
   2. Build docker image: `docker build -t rocket_audit .`
   3. Start container: `docker run -d rocket_audit`
   4. Point web server (NGINX, Apache, etc.) at localhost:8000
+- Environmental variables
+  - DJANGO_SECRET_KEY
+    - 60 character random string
+  - DEBUG (default 0)
+    - Set to 1 to enable debugging mode. Don't run debugging mode in production.
+  - ALLOWED_HOSTS (default localhost 127.0.0.1)
+    - Space separated list of domains allowed to access the site
+  - CSRF_TRUSTED_ORIGINS
+    - Space separated list of schemas + domains allowed to POST to the site
+  - ROCKET_CHAT_AUTH_TOKEN
+    - Your admin auth token for interacting with the API
+  - ROCKET_CHAT_USER_ID
+    - The user ID to use for interacting with the API
+  - ROCKET_CHAT_ROOT_URL
+    - The full URL of your rocket.chat instance
 
 License
 -------
