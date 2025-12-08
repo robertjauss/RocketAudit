@@ -26,7 +26,7 @@ Getting Started
   2. Clone the repository: `git clone <repository_url>`
   3. Navigate to the project directory and create a virtual environment: `python -m venv venv && source venv/bin/activate`
   4. Install the project's dependencies: `pip install -r requirements.txt`
-  5. Start the development server: `python manage.py runserver runserver`
+  5. Start the development server: `python manage.py runserver`
 - Production deployment
   1. Clone repo
   2. Build docker image: `docker build -t rocket_audit .`
